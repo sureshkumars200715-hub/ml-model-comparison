@@ -1,16 +1,9 @@
-# Comparing Three ML Algorithms on the Same Problem
+# ML Model Comparison and Improvement
 
-Level 2 Drill - Data Science & Machine Learning.
+Data Science & Machine Learning drill, on the Breast Cancer Wisconsin dataset (built into scikit-learn, no download needed). Malignant is treated as the positive class, so the focus metrics are **recall** and **F1**, not accuracy alone.
 
-## What this does
-Trains three different classifiers on the **same train/test split** of the Breast Cancer Wisconsin dataset (built into scikit-learn) and compares them honestly.
-
-- **Models:** Logistic Regression, Random Forest, SVM (RBF)
-- **Split:** 80/20, stratified, `random_state=42`, shared by every model
-- **Metric:** Malignant is treated as the positive class. Because missing a malignant tumour is the costly error, the main metrics are **recall** and **F1**, not accuracy alone.
-- **Extras:** confusion matrices and a 5-fold cross-validation check
-
-## Results (test set)
+## Level 2: compare three algorithms (`model_comparison.ipynb`)
+Logistic Regression, Random Forest and SVM, all trained and tested on the **same split** (80/20, stratified, `random_state=42`).
 
 | Model | Accuracy | Precision | Recall | F1 |
 |---|---|---|---|---|
@@ -18,16 +11,28 @@ Trains three different classifiers on the **same train/test split** of the Breas
 | SVM (RBF) | 0.982 | 0.976 | 0.976 | 0.976 |
 | Random Forest | 0.956 | 0.951 | 0.929 | 0.940 |
 
-Logistic Regression and SVM tie on the main metric. Differences are small on a 114-sample test set, so Logistic Regression is preferred for being the simplest. Full discussion is in the notebook.
+## Level 3: improve a model (`model_improvement.ipynb`)
+Improves the weakest model (Random Forest) with engineered features and a hyperparameter search. Scoring uses **repeated cross-validation** (not a single split), and the search is scored with **nested cross-validation** so tuning does not inflate the result.
+
+- **Engineered features (5):** perimeter²/area, worst/mean radius, worst/mean area, concavity × concave points, radius × texture
+- **Search:** grid over `max_depth`, `min_samples_leaf`, `max_features`
+
+| Random Forest | Accuracy | Precision | Recall | F1 |
+|---|---|---|---|---|
+| Before (baseline) | 0.954 | 0.947 | 0.932 | 0.938 |
+| + engineered features | 0.968 | 0.965 | 0.948 | 0.956 |
+| + features + tuned | 0.967 | 0.963 | 0.948 | 0.955 |
+
+Engineered features gave the improvement (about +1.8 F1). Tuning added essentially nothing because the search picked settings equal to the defaults; this is reported honestly in the notebook.
 
 ## How to run
 ```bash
 pip install -r requirements.txt
-jupyter notebook model_comparison.ipynb
+python -m notebook model_improvement.ipynb
 ```
-Then choose **Kernel -> Restart & Run All**. No dataset download is needed.
+Then choose **Kernel -> Restart & Run All**. The Level 3 notebook takes a couple of minutes to run (cross-validation plus a grid search).
 
 ## Files
-- `model_comparison.ipynb` - the full comparison
-- `requirements.txt` - dependencies
-- `README.md` - this file
+- `model_comparison.ipynb` - Level 2
+- `model_improvement.ipynb` - Level 3
+- `requirements.txt`, `README.md`, `.gitignore`
